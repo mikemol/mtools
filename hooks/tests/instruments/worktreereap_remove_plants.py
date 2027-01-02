@@ -35,7 +35,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
-PINNED_BLOB: Final = "34f7b386db9d6575686ad71e106266b15cb543a6"
+PINNED_BLOB: Final = "c4c7739c34462d4540dc8c3f92e66e2536ee5ee9"
 
 KILLED: Final = "KILLED"
 SURVIVED: Final = "SURVIVED"
@@ -232,6 +232,12 @@ ROWS: Final = (
         ((_REAP_FIRST, _REAP_EVERY_EXITED),),
         note="W3503, R510 probe Z: P5 and R6c use a live bystander, which this never reaps",
     ),
+    Row(
+        "W5117 the device runs in the test runner's own process",
+        KILLED,
+        (("_OWN_PROCESS = True\n", "_OWN_PROCESS = False\n"),),
+        note="the old structure: a child the runner starts mid-device is swept as the device's",
+    ),
 )
 
 # The plants the device's test module makes inside itself, by `monkeypatch`, and kills itself: the
@@ -266,6 +272,7 @@ SHARDS: Final = (
         "P4b straggler with a child of its own",
         "P4c straggler with a child of its own, forced",
         "P5 a bystander child of the test process",
+        "W5117 the device runs in the test runner's own process",
     ),
     (
         "R6a ceiling at the case directory",

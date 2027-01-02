@@ -24428,3 +24428,31 @@
   check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_process_a_setup_git_call_orphans_is_a_bystander_and_is_not_swept},
 }
 
+
+@misc{hooks-worktreereap-remove-child-the-runner-starts-while-the-device-is-live-is-not-the-devices,
+  section = {worktreereap_remove},
+  title  = {W5117: a process another thread of the runner starts mid-device is not swept as the device's},
+  claim  = {W5117: a process another thread of the runner starts mid-device is not swept as the
+            device's. THE FORCED INTERLEAVING, NO CLOCK: at the device's release seam
+            the daemon is held and the snapshot was taken long before. The seam tells a
+            thread of the RUNNER to start a child, the shape of a detached emitter (a
+            direct child that nobody waits for, here `sleep 3001`), and waits for its
+            ack, both through fifos. With the device in the runner's own process that
+            child is one of the runner's children, born after the snapshot, so the sweep
+            ended it and `left` was not empty: the second class W5096's report named
+            (two zombie `mikemol-otlp` children). With the device in a process of its
+            own the child is the runner's and the device never sees it. RED when
+            `_OWN_PROCESS` is false, which is the old structure.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_child_the_runner_starts_while_the_device_is_live_is_not_the_devices},
+}
+
+@misc{hooks-worktreereap-remove-fork-refuses-a-runner-thread-no-proof-covers-and-the-body-never-runs,
+  section = {worktreereap_remove},
+  title  = {W5117 (host review): a live thread outside `_SAFE_THREADS` fails the call by name, unforked},
+  claim  = {W5117 (host review): a live thread outside `_SAFE_THREADS` fails the call by name,
+            unforked. THE REFUSAL IS THE TEST: a thread that is not listed could hold a
+            lock at the fork, and the child would sleep on it with no CPU spent. The
+            call fails on the thread's name before any fork, so the body, which would
+            leave a file, never ran.},
+  check  = {cmd:.venv/bin/python3 -m pytest tests/test_worktreereap_remove.py -k test_a_fork_refuses_a_runner_thread_no_proof_covers_and_the_body_never_runs},
+}

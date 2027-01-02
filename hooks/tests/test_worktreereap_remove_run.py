@@ -21,7 +21,7 @@ import pytest
 from mikemol.expect import Having, That, holds, needed
 
 _HERE = Path(__file__).parent
-_PINNED = "34f7b386db9d6575686ad71e106266b15cb543a6"
+_PINNED = "c4c7739c34462d4540dc8c3f92e66e2536ee5ee9"
 
 
 class _Row(Protocol):

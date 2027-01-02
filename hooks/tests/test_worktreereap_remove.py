@@ -9,6 +9,7 @@ listed with its directory intact after a `--remove` run, or the removal would be
 import contextlib
 import ctypes
 import errno
+import functools
 import itertools
 import os
 import platform
@@ -18,11 +19,12 @@ import signal
 import sys
 import threading
 import time
+import traceback
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol, cast
+from typing import NoReturn, Protocol, cast
 
 import pytest
 from mikemol.expect import Having, That, holds, needed, present
@@ -30,6 +32,106 @@ from mikemol.expect import Having, That, holds, needed, present
 from mikemol.hooks import worktreereap as reap
 from mikemol.hooks.commit_kata import run_git_in
 from mikemol.hooks.runproc import Result
+
+# ⚑ THE DEVICE RUNS IN ITS OWN PROCESS, NEVER IN THE TEST RUNNER'S (W5117): the device sets
+# PR_SET_CHILD_SUBREAPER to find what its git leaves behind, and that flag adopts the orphans of
+# EVERY descendant of the process holding it. The runner has other descendants (a detached
+# `mikemol-otlp` a hooks module started, whatever an earlier test's thread spawned), and while
+# the flag was on the runner their orphans were adopted, swept and reported as the device's: two
+# zombie children named by W5096's report. A forked child holds the flag instead, so only what
+# that child starts can be adopted there, and the runner never sets it. The body of a test runs
+# unchanged in the child (observers, seams, capsys, raises); its outcome comes back on a pipe.
+_OWN_PROCESS = True
+_OK = "ok"
+_SKIPPED = "skipped"
+_FAILED = "failed"
+# ⚑ THE THREADS A FORK MAY FIND ALIVE, EACH WITH ITS PROOF (W5117, host review): fork() copies only
+# the forking thread, so a lock another thread held at that instant stays locked for ever in the
+# child, which then sleeps in futex_wait: no CPU is spent, so no CPU bound ends it, and the runner
+# would block reading its pipe. `_strangers` names every thread but the forking one that is not
+# listed here, and `run` fails naming it instead of forking.
+#   w5117-starter (this module's witness): blocked in `os.read` on a fifo and holding no lock of
+#   its own. CPython's threading module re-creates its locks and forgets the other threads in the
+#   child (`threading._after_fork`, registered with `os.register_at_fork(after_in_child=...)`,
+#   threading.py line 1601 of the pinned 3.13.13), and logging re-initialises its handler locks the
+#   same way (`logging._register_at_fork_reinit_lock`). The child body takes none of the starter's.
+# MEASURED, the whole hooks suite: at each of the 22 forks the only Python thread was the runner's
+# MainThread (and the starter, in the witness), and the only native thread beside it was the
+# faulthandler watchdog that `faulthandler_timeout` starts for each test, which the child never
+# calls. An OpenTelemetry batch processor thread was not seen in this suite; if one appears the
+# guard names it, and it needs its entry and its proof before it is allowed.
+_SAFE_THREADS = frozenset({"w5117-starter"})
+
+
+def _strangers() -> list[str]:
+    """Name every thread but this one that no proof above covers.
+
+    Returns:
+        the sorted names, empty when a fork finds no thread whose lock it could inherit held.
+
+    """
+    here = threading.current_thread()
+    return sorted(
+        thread.name
+        for thread in threading.enumerate()
+        if thread is not here and thread.name not in _SAFE_THREADS
+    )
+
+
+def _leave(writer: int, body: Callable[[], None]) -> NoReturn:
+    """Run a test's body in the forked child, send its outcome to the runner and end the child."""
+    kind, text = _FAILED, ""
+    try:
+        body()
+        kind = _OK
+    except pytest.skip.Exception as caught:
+        kind, text = _SKIPPED, str(caught)
+    finally:
+        # ⚑ THE CHILD NEVER RETURNS INTO PYTEST: whatever the body raised is read here and the
+        # child ends in this block, so no failure, and no interrupt, runs the runner's loop twice.
+        if kind == _FAILED:
+            text = traceback.format_exc()
+        with os.fdopen(writer, "w", encoding="utf-8") as stream:
+            stream.write(f"{kind}\n{text}")
+        sys.stderr.flush()
+        os._exit(0)
+
+
+def _own_process[**Params](test: Callable[Params, None]) -> Callable[Params, None]:
+    """Make a test run its body in a forked child that alone can be the subreaper.
+
+    Returns:
+        the test, run in the child when `_OWN_PROCESS` holds and in the runner when it does not.
+
+    """
+
+    @functools.wraps(test)
+    def run(*args: Params.args, **kwargs: Params.kwargs) -> None:
+        if not _OWN_PROCESS:
+            test(*args, **kwargs)
+            return
+        strangers = _strangers()
+        if strangers:
+            pytest.fail(
+                f"the runner has live threads no proof in _SAFE_THREADS covers: {strangers}; "
+                "a fork now could leave a lock of theirs held for ever in the child"
+            )
+        reader, writer = os.pipe()
+        child = os.fork()
+        if child == 0:
+            os.close(reader)
+            _leave(writer, functools.partial(test, *args, **kwargs))
+        os.close(writer)
+        with os.fdopen(reader, encoding="utf-8") as stream:
+            kind, _, text = stream.read().partition("\n")
+        status = os.waitpid(child, 0)[1]
+        if kind == _SKIPPED:
+            pytest.skip(text)
+        if kind != _OK:
+            pytest.fail(text or f"the device's process left no report, wait status {status}")
+
+    return run
+
 
 # maintenance.auto and gc.auto are off so no detached git process holds objects/maintenance.lock
 # while _copied() copies the template's .git (W2724: the daemon unlinks the lock mid-copytree).
@@ -1081,6 +1183,7 @@ def _forced_copy(
     return held, error, left
 
 
+@_own_process
 def test_a_template_copied_while_its_lock_is_listed_then_removed_fails_with_identity_alone(
     tmp_path: Path,
 ) -> None:
@@ -1099,6 +1202,7 @@ def test_a_template_copied_while_its_lock_is_listed_then_removed_fails_with_iden
     Having(error).contains("No such file")
 
 
+@_own_process
 def test_the_same_device_breaks_nothing_when_the_daemon_is_released_before_the_copy(
     tmp_path: Path,
 ) -> None:
@@ -1109,6 +1213,7 @@ def test_the_same_device_breaks_nothing_when_the_daemon_is_released_before_the_c
     holds(not error)
 
 
+@_own_process
 def test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device(tmp_path: Path) -> None:
     """W2724, the treatment: with the fixture's own `_git` no daemon starts and the copy succeeds.
 
@@ -1122,6 +1227,7 @@ def test_the_fixtures_flags_leave_no_lock_to_vanish_in_the_same_device(tmp_path:
     holds(not error)
 
 
+@_own_process
 def test_the_sweep_names_the_straggler_it_ends_on_stderr(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1139,6 +1245,7 @@ def test_the_sweep_names_the_straggler_it_ends_on_stderr(
     Having(seen).contains("'sleep 3001'")
 
 
+@_own_process
 def test_what_git_starts_below_the_daemon_is_gone_when_the_daemon_is_reaped(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1180,6 +1287,7 @@ def test_what_git_starts_below_the_daemon_is_gone_when_the_daemon_is_reaped(
     That(left).equals([])
 
 
+@_own_process
 def test_a_process_a_setup_git_call_orphans_is_a_bystander_and_is_not_swept(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1214,6 +1322,7 @@ def test_a_process_a_setup_git_call_orphans_is_a_bystander_and_is_not_swept(
             os.waitpid(planted, 0)
 
 
+@_own_process
 def test_a_process_the_hook_double_forks_is_found_by_descent_and_ended(tmp_path: Path) -> None:
     """W2724 (R481 V12): a straggler that outlives the hook and the daemon is reported and killed.
 
@@ -1232,6 +1341,7 @@ def test_a_process_the_hook_double_forks_is_found_by_descent_and_ended(tmp_path:
 _FAMILY_SIZE = 2  # the sleeper and the child it started
 
 
+@_own_process
 def test_a_straggler_with_a_child_of_its_own_is_ended_with_it_by_a_second_sweep(
     tmp_path: Path,
 ) -> None:
@@ -1249,6 +1359,7 @@ def test_a_straggler_with_a_child_of_its_own_is_ended_with_it_by_a_second_sweep(
     holds(not [pid for pid in left if _running(pid)])
 
 
+@_own_process
 def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_path: Path) -> None:
     """W2724 (R493 P5, V10): the sweep ends what the device started and nothing else.
 
@@ -1271,6 +1382,7 @@ def test_a_child_the_test_already_had_is_not_the_devices_and_is_left_alone(tmp_p
         os.waitpid(bystander, 0)
 
 
+@_own_process
 def test_an_exited_child_the_test_already_had_is_still_its_owners_to_reap(tmp_path: Path) -> None:
     """W3503 (R510 C-bystanders, probe Z): the sweep neither kills nor reaps a zombie bystander.
 
@@ -1321,6 +1433,7 @@ class _SpyPoll:
         return self._poller.poll(*timeout)
 
 
+@_own_process
 def test_the_pidfd_wait_is_one_blocking_poll_and_no_sched_yield_spin_is_made(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1635,6 +1748,7 @@ def _never_blocked(seen: _Seen, calls: list[int]) -> None:
     That(seen.sample).equals([])
 
 
+@_own_process
 def test_each_wait_of_the_device_is_seen_blocked_in_the_kernel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1649,6 +1763,7 @@ def test_each_wait_of_the_device_is_seen_blocked_in_the_kernel(
 
 
 @pytest.mark.parametrize("sleeping", [False, True])
+@_own_process
 def test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, sleeping: bool
 ) -> None:
@@ -1681,6 +1796,7 @@ def test_a_hold_wait_that_polls_with_no_timeout_in_a_loop_is_never_seen_blocked(
     _blocked(release, _blocked_in_wait)
 
 
+@_own_process
 def test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1704,6 +1820,7 @@ def test_an_exit_wait_that_polls_wait_in_a_loop_is_never_seen_blocked(
     _never_blocked(release, calls)
 
 
+@_own_process
 def test_a_hold_that_leaves_before_its_seam_ends_in_the_no_daemon_held_assertion(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1728,6 +1845,7 @@ def test_a_hold_that_leaves_before_its_seam_ends_in_the_no_daemon_held_assertion
     needed(watching.observers["hold"].done.is_set())
 
 
+@_own_process
 def test_a_failed_precondition_builds_no_observer_and_leaves_no_thread(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1750,6 +1868,7 @@ def test_a_failed_precondition_builds_no_observer_and_leaves_no_thread(
     That(threading.active_count()).equals(before)
 
 
+@_own_process
 def test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1776,6 +1895,7 @@ def test_an_observer_that_runs_out_of_samples_is_reported_and_the_control_is_red
         _blocked(hold, _blocked_in_poll)
 
 
+@_own_process
 def test_a_daemon_reaped_before_the_release_loop_is_released_and_not_failed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1838,6 +1958,7 @@ def test_the_writer_set_is_what_separates_a_closed_gate_from_one_with_a_leaked_e
     os.close(reader)
 
 
+@_own_process
 def test_a_leaked_copy_of_the_gate_fails_the_release_by_assertion_and_never_hangs(
     tmp_path: Path,
 ) -> None:
@@ -1865,6 +1986,7 @@ class _BoomError(Exception):
     """The failure the forced copy is made to suffer halfway."""
 
 
+@_own_process
 def test_a_failure_inside_the_forced_copy_still_ends_every_process(tmp_path: Path) -> None:
     """W2724 (R481 V14): an exception after the daemon is held leaves no process in the repository.
 
@@ -1890,3 +2012,84 @@ def test_a_failure_inside_the_forced_copy_still_ends_every_process(tmp_path: Pat
         _forced_copy(tmp_path, exploding, release_first=False)
     holds(not _alive_in(tmp_path / "template"))
     holds(set(_children()) <= before)
+
+
+def test_a_child_the_runner_starts_while_the_device_is_live_is_not_the_devices(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """W5117: a process another thread of the runner starts mid-device is not swept as the device's.
+
+    ⚑ THE FORCED INTERLEAVING, NO CLOCK: at the device's release seam the daemon is held and the
+    snapshot was taken long before. The seam tells a thread of the RUNNER to start a child, the
+    shape of a detached emitter (a direct child that nobody waits for, here `sleep 3001`), and
+    waits for its ack, both through fifos. With the device in the runner's own process that child
+    is one of the runner's children, born after the snapshot, so the sweep ended it and `left` was
+    not empty: the second class W5096's report named (two zombie `mikemol-otlp` children). With the
+    device in a process of its own the child is the runner's and the device never sees it. RED
+    when `_OWN_PROCESS` is false, which is the old structure.
+    """
+    go, ack, pidfile = tmp_path / "go.fifo", tmp_path / "ack.fifo", tmp_path / "other.pid"
+    os.mkfifo(go)
+    os.mkfifo(ack)
+    go_fd, ack_fd = os.open(go, os.O_RDWR), os.open(ack, os.O_RDWR)
+
+    def starter() -> None:
+        os.read(go_fd, 1)
+        pid = os.posix_spawn("/usr/bin/sleep", ["sleep", "3001"], dict(os.environ))
+        pidfile.write_text(str(pid), encoding="utf-8")
+        os.write(ack_fd, b"\n")
+
+    def seam(arm: str) -> None:
+        if arm == "release":
+            os.write(go_fd, b"\n")
+            os.read(ack_fd, 1)
+
+    def device() -> None:
+        monkeypatch.setattr(sys.modules[__name__], "_SEAM", seam)
+        started, _error, left = _forced_copy(tmp_path, _plain, release_first=True)
+        needed(started)
+        That(left).equals([])
+
+    worker = threading.Thread(target=starter, name="w5117-starter")
+    worker.start()
+    try:
+        _own_process(device)()
+    finally:
+        # ⚑ THE STARTER IS ALWAYS FREED: a device that failed before its seam would leave it
+        # blocked on `go`, so the last write lets it run, and the child it starts is ended below.
+        os.write(go_fd, b"\n")
+        worker.join()
+        other = int(pidfile.read_text(encoding="utf-8"))
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(other, signal.SIGKILL)
+        with contextlib.suppress(ChildProcessError):
+            os.waitpid(other, 0)
+        os.close(go_fd)
+        os.close(ack_fd)
+
+
+def test_a_fork_refuses_a_runner_thread_no_proof_covers_and_the_body_never_runs(
+    tmp_path: Path,
+) -> None:
+    """W5117 (host review): a live thread outside `_SAFE_THREADS` fails the call by name, unforked.
+
+    ⚑ THE REFUSAL IS THE TEST: a thread that is not listed could hold a lock at the fork, and the
+    child would sleep on it with no CPU spent. The call fails on the thread's name before any
+    fork, so the body, which would leave a file, never ran.
+    """
+    ran = tmp_path / "ran"
+    release = threading.Event()
+    stranger = threading.Thread(target=release.wait, name="stranger-w5117")
+    stranger.start()
+
+    @_own_process
+    def body() -> None:
+        ran.write_text("ran", encoding="utf-8")
+
+    try:
+        with pytest.raises(pytest.fail.Exception, match="stranger-w5117"):
+            body()
+    finally:
+        release.set()
+        stranger.join()
+    holds(not ran.exists())
